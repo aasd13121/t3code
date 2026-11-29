@@ -109,6 +109,21 @@ it.effect("answers device calls with T3's handlers over the case's world", () =>
   }).pipe(Effect.scoped, Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
 );
 
+it.effect("keeps a POSIX case's launcher paths on a Windows evaluator host", () =>
+  Effect.gen(function* () {
+    const { devices, deviceHosts } = deviceCase({}).setup.world ?? {};
+    const tools = yield* makeDeviceTools({ devices: devices ?? [], deviceHosts }, base.environment);
+    const opened = json((yield* tools.call("device_open", { hostId: MAC, deviceId: IPHONE })).text);
+    assert.match(
+      opened.agentDevice.command,
+      /^\/home\/user\/\.t3\/userdata\/device\/.+\/agent-device$/,
+    );
+  }).pipe(
+    Effect.scoped,
+    Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NodePath.layerWin32)),
+  ),
+);
+
 it.effect("lists the boot state T3 left a device in", () =>
   Effect.gen(function* () {
     const { devices, deviceHosts } = deviceCase({}).setup.world ?? {};
