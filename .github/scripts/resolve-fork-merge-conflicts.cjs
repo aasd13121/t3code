@@ -132,8 +132,12 @@ function resolveBudget(text, measured, label) {
   return { merged };
 }
 
+const ANSI_SGR = /\u001b\[[0-9;]*m/g;
+
 /** Reads the measured values out of AgentContextBudget.test.ts's failure output. */
-function parseMeasuredBudget(output) {
+function parseMeasuredBudget(rawOutput) {
+  // The reporter colors the numbers, so `8106` arrives as `\e[33m8106\e[39m`.
+  const output = rawOutput.replace(ANSI_SGR, "");
   const report = /T3_AGENT_CONTEXT_BUDGET\s+(\{[^\r\n]+\})/.exec(output);
   if (report !== null) {
     const measured = JSON.parse(report[1]);

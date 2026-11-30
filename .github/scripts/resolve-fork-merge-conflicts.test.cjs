@@ -165,6 +165,27 @@ AssertionError: Set agentContextBudget.json to the measured values.: expected {}
   });
 });
 
+test("parseMeasuredBudget reads colored output", () => {
+  const esc = "\u001b";
+  const output = `AssertionError: Set agentContextBudget.json to the measured values.
+  actual: {
+    claudeSystemAppendBytes: ${esc}[33m8106${esc}[39m,
+    codexAdditionalContextBytes: ${esc}[33m9673${esc}[39m,
+    mcpToolListJsonBytes: ${esc}[33m70645${esc}[39m
+  },
+  expected: {
+    claudeSystemAppendBytes: ${esc}[33m-1${esc}[39m,
+    codexAdditionalContextBytes: ${esc}[33m-1${esc}[39m,
+    mcpToolListJsonBytes: ${esc}[33m-1${esc}[39m
+  },
+`;
+  assert.deepEqual(parseMeasuredBudget(output), {
+    claudeSystemAppendBytes: 8106,
+    codexAdditionalContextBytes: 9673,
+    mcpToolListJsonBytes: 70645,
+  });
+});
+
 test("parseMeasuredBudget prefers the machine-readable report", () => {
   const output = `stdout | src/provider/AgentContextBudget.test.ts > agent context matches the committed budget\nT3_AGENT_CONTEXT_BUDGET {"claudeSystemAppendBytes":8004,"codexAdditionalContextBytes":9396,"mcpToolListJsonBytes":67097}\n`;
   assert.deepEqual(parseMeasuredBudget(output), {
