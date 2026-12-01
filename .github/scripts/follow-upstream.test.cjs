@@ -82,6 +82,49 @@ test("the actual tag resolver rejects an old tag before publishing", () => {
   }
 });
 
+test("the actual merge step reports a fetch failure instead of pretending it conflicts", () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "t3-upstream-fetch-"));
+  try {
+    git(directory, "init", "--quiet", "--initial-branch=task-board");
+    git(directory, "config", "core.autocrlf", "false");
+    fs.writeFileSync(path.join(directory, "app.txt"), "base\n");
+    git(directory, "add", ".");
+    git(directory, "commit", "--quiet", "-m", "base");
+    const envFile = path.join(directory, "github-env");
+    fs.writeFileSync(envFile, "");
+    const merge = steps.find((step) => step.name === "Merge upstream nightly into task-board").run;
+    const result = spawnSync(
+      bash,
+      [
+        "-e",
+        "-o",
+        "pipefail",
+        "-c",
+        `git() {
+           if [[ "$1" == "merge" ]]; then return 1; fi
+           if [[ "$1" == "fetch" ]]; then return 0; fi
+           return 0
+         }
+         ${merge}`,
+      ],
+      {
+        cwd: directory,
+        encoding: "utf8",
+        env: {
+          ...process.env,
+          UPSTREAM_TAG: "upstream",
+          GITHUB_ENV: envFile.replaceAll("\\", "/"),
+        },
+      },
+    );
+    assert.notEqual(result.status, 0, result.stdout + result.stderr);
+    assert.match(result.stdout, /failed without conflicted paths/);
+    assert.equal(fs.readFileSync(envFile, "utf8"), "", "an unrepairable merge must not be flagged");
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+});
+
 for (const conflict of [false, true]) {
   test(`the actual merge step ${conflict ? "keeps unsupported conflicts for manual repair" : "commits upstream workflow updates"}`, () => {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), "t3-upstream-merge-"));

@@ -152,6 +152,23 @@ jobs:
             echo "task-board includes $UPSTREAM_TAG."
             exit 0
           fi
+          # checkout fetches origin blob-less, so a merge can die on an object it
+          # cannot lazy-fetch and leave no conflicted paths. That is a fetch
+          # failure, not something a person can resolve: retry once in full, then
+          # fail loudly instead of running the repair against an empty conflict list.
+          if [[ -z "$(git diff --name-only --diff-filter=U)" ]]; then
+            echo "Merge produced no conflicted paths; fetching objects and retrying once."
+            git fetch upstream "$UPSTREAM_TAG" --no-recurse-submodules || true
+            if git merge --no-edit "$UPSTREAM_TAG"; then
+              echo "task-board includes $UPSTREAM_TAG."
+              exit 0
+            fi
+            if [[ -z "$(git diff --name-only --diff-filter=U)" ]]; then
+              echo "::error::Merge of $UPSTREAM_TAG failed without conflicted paths; this is a fetch problem, not a content conflict. Re-run this workflow."
+              git merge --abort 2>/dev/null || true
+              exit 1
+            fi
+          fi
           # Leave the conflicted tree in place; the repair step resolves it or aborts.
           echo "merge_conflict=true" >> "$GITHUB_ENV"
           echo "Merge of $UPSTREAM_TAG into task-board conflicted; attempting automatic repair."
