@@ -10,6 +10,7 @@ import { memo, type ReactNode, useLayoutEffect, useRef } from "react";
 
 import { cn } from "~/lib/utils";
 import { observeResize } from "~/lib/observeResize";
+import { requestWorkspaceContentFocus } from "~/lib/workspaceFocus";
 import type { ScopedThreadRef } from "@t3tools/contracts";
 import { PanelModuleControls } from "../modules/PanelModuleControls";
 
@@ -66,6 +67,7 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
   onToggleRightPanel,
 }: PanelLayoutControlsProps) {
   const gt = useGT();
+  const closeFromPanelByPointer = useRef(false);
   const threadPanelToggle = (
     <Toggle
       className="relative shrink-0 [-webkit-app-region:no-drag]"
@@ -145,7 +147,19 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
           <Toggle
             className="shrink-0 [-webkit-app-region:no-drag]"
             pressed={rightPanelOpen}
-            onPressedChange={onToggleRightPanel}
+            onPointerDown={() => {
+              // The press moves focus onto this button, so read where it was first.
+              closeFromPanelByPointer.current =
+                rightPanelOpen &&
+                document.activeElement?.closest('[data-workspace-area="panel"]') != null;
+            }}
+            onPressedChange={(_pressed, { event }) => {
+              const isPointerClick = event instanceof MouseEvent && event.detail > 0;
+              const shouldFocusChat = isPointerClick && closeFromPanelByPointer.current;
+              closeFromPanelByPointer.current = false;
+              onToggleRightPanel();
+              if (shouldFocusChat) requestWorkspaceContentFocus();
+            }}
             aria-label={gt("Toggle right panel")}
             data-right-panel-toggle
             variant="ghost"
