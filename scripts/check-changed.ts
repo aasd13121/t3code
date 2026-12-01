@@ -222,6 +222,34 @@ export const splitTests = (tests: Iterable<string>) => {
     nodeTests: all.filter((file) => NODE_TEST.test(file)),
   };
 };
+
+// Windows caps the whole CreateProcess command line at 32767 characters, so a
+// merge touching many files fails to spawn before the tool ever runs. Leave room
+// for the executable and the step's own flags; the budget only matters on win32,
+// where a few hundred repo-relative paths reach it.
+const WINDOWS_COMMAND_LINE_BUDGET = 24_000;
+
+export const commandLineBatches = (files: ReadonlyArray<string>, platform: NodeJS.Platform) => {
+  if (platform !== "win32" || files.length === 0) return [files];
+  const batches: Array<Array<string>> = [];
+  let batch: Array<string> = [];
+  let length = 0;
+  for (const file of files) {
+    // A single argument this long cannot be split, so it goes out alone and fails
+    // with the tool's own error rather than being silently dropped.
+    const added = file.length + 1;
+    if (batch.length > 0 && length + added > WINDOWS_COMMAND_LINE_BUDGET) {
+      batches.push(batch);
+      batch = [];
+      length = 0;
+    }
+    batch.push(file);
+    length += added;
+  }
+  if (batch.length > 0) batches.push(batch);
+  return batches;
+};
+
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // A flag wins over its environment variable; either must be a positive integer.
@@ -480,15 +508,37 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
   const filters = (names: ReadonlyArray<string>) => names.flatMap((name) => ["--filter", name]);
   const typecheckWorkers = Math.min(concurrency, affected.length);
   const command = (name: string, args: ReadonlyArray<string>) => ({ name, run: vp(args) });
+  // One step per command-line-sized batch. The step name keeps the count the
+  // whole list reports, so a split list still reads as one check.
+  const batched = (
+    label: (count: number) => string,
+    files: ReadonlyArray<string>,
+    argsFor: (files: ReadonlyArray<string>) => ReadonlyArray<string>,
+  ): Array<Step<never>> => {
+    const batches = commandLineBatches(files, platform);
+    const total = files.length;
+    return batches.map((batch, index) => ({
+      name: batches.length > 1 ? `${label(total)} [${index + 1}/${batches.length}]` : label(total),
+      run: vp(argsFor(batch)),
+    }));
+  };
   const compilerFiles = compilerApps.reduce((count, app) => count + app.names.length, 0);
 
   const steps: Array<Step<never>> = [
     ...(runPatchCheck ? [{ name: "unused patches", run: checkPatches }] : []),
     ...(present.length > 0
-      ? [command("format", ["fmt", "--check", "--no-error-on-unmatched-pattern", ...present])]
+      ? batched(
+          (count) => `format (${count} files)`,
+          present,
+          (batch) => ["fmt", "--check", "--no-error-on-unmatched-pattern", ...batch],
+        )
       : []),
     ...(code.length > 0
-      ? [command("lint", ["lint", "--no-error-on-unmatched-pattern", ...code])]
+      ? batched(
+          (count) => `lint (${count} files)`,
+          code,
+          (batch) => ["lint", "--no-error-on-unmatched-pattern", ...batch],
+        )
       : []),
     ...(runKnip ? [command("knip", ["run", "knip:check"])] : []),
     ...graphql.map((dir) =>
@@ -514,27 +564,18 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
       : []),
     // From the repo root, the root vite.config.ts hands each file to its package's config.
     ...(vitestTests.length > 0
-      ? [
-          {
-            ...command(`test (${vitestTests.length} files)`, [
-              "test",
-              "run",
-              "--passWithNoTests",
-              ...vitestTests,
-            ]),
-            serial: true,
-          },
-        ]
+      ? batched(
+          (count) => `test (${count} files)`,
+          vitestTests,
+          (batch) => ["test", "run", "--passWithNoTests", ...batch],
+        ).map((step) => ({ ...step, serial: true }))
       : []),
     ...(nodeTests.length > 0
-      ? [
-          command(`node --test (${nodeTests.length} files)`, [
-            "exec",
-            "node",
-            "--test",
-            ...nodeTests,
-          ]),
-        ]
+      ? batched(
+          (count) => `node --test (${count} files)`,
+          nodeTests,
+          (batch) => ["exec", "node", "--test", ...batch],
+        )
       : []),
     ...(compilerApps.length > 0
       ? [
