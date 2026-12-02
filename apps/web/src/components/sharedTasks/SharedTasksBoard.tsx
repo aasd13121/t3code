@@ -121,7 +121,7 @@ function StatusBadge({ status }: { status: SharedTaskStatus }) {
 function TaskBoardFrame({ panel, children }: { panel: boolean; children: ReactNode }) {
   const gt = useGT();
   return panel ? (
-    <section aria-label={gt("Shared task board")} className="flex h-full min-h-0 min-w-0 flex-col">
+    <section aria-label={gt`Shared task board`} className="flex h-full min-h-0 min-w-0 flex-col">
       {children}
     </section>
   ) : (
@@ -236,13 +236,13 @@ export function SharedTasksBoard(search: {
         {panel ? null : <SidebarTrigger />}
         <ListTodoIcon aria-hidden="true" className="size-5 text-muted-foreground" />
         <h1 className="min-w-0 flex-1 text-base font-semibold">
-          {gt(panel ? "Task board" : "Tasks")}
+          {panel ? gt`Task board` : gt`Tasks`}
         </h1>
         <Button
           variant="outline"
           size="sm"
           onClick={snapshot.refresh}
-          aria-label={gt("Refresh tasks")}
+          aria-label={gt`Refresh tasks`}
         >
           <RefreshCwIcon aria-hidden="true" />
           <T>Refresh</T>
@@ -289,8 +289,8 @@ export function SharedTasksBoard(search: {
                       });
                   }}
                 >
-                  <SelectTrigger aria-label={gt("Task environment")}>
-                    <SelectValue placeholder={gt("Select environment")} />
+                  <SelectTrigger aria-label={gt`Task environment`}>
+                    <SelectValue placeholder={gt`Select environment`} />
                   </SelectTrigger>
                   <SelectPopup>
                     {environments.map((env) => (
@@ -320,7 +320,7 @@ export function SharedTasksBoard(search: {
                     setQueryDraft(event.target.value.slice(0, 300));
                     if (!event.target.value.trim()) setQuery("");
                   }}
-                  placeholder={gt("Search title or goal")}
+                  placeholder={gt`Search title or goal`}
                 />
                 <Button type="submit" variant="outline" size="sm">
                   <T>Search</T>
@@ -355,7 +355,7 @@ export function SharedTasksBoard(search: {
                 <T>Tags</T>
               </Label>
               <Select value={tag} onValueChange={(value) => setTag(value ?? "all")}>
-                <SelectTrigger aria-label={gt("Filter tasks by tag")}>
+                <SelectTrigger aria-label={gt`Filter tasks by tag`}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectPopup>
@@ -373,10 +373,7 @@ export function SharedTasksBoard(search: {
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted-foreground">
-              {gt("{count} tasks{sync}", {
-                count: total,
-                sync: snapshot.isPending ? ` · ${gt("Syncing")}` : "",
-              })}
+              {gt`${{ count: total }} tasks${{ sync: snapshot.isPending ? ` · ${gt`Syncing`}` : "" }}`}
             </p>
             <Button
               size="sm"
@@ -408,11 +405,9 @@ export function SharedTasksBoard(search: {
             <div className="rounded-xl border border-dashed p-10 text-center">
               <ListTodoIcon aria-hidden="true" className="mx-auto size-8 text-muted-foreground" />
               <h3 className="mt-4 font-medium">
-                {gt(
-                  hasFilters
-                    ? "No tasks match these filters"
-                    : "Start with a goal to track over time",
-                )}
+                {hasFilters
+                  ? gt`No tasks match these filters`
+                  : gt`Start with a goal to track over time`}
               </h3>
               {!hasFilters ? (
                 <p className="mt-2 text-sm text-muted-foreground">

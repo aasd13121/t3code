@@ -85,7 +85,7 @@ export function fileChipMenu(
       {
         id: "open-file",
         title: isUnrealAssetPath(target.fullPath ?? target.relativePath ?? "")
-          ? resolve(msg("Open {app}", { app: "Unreal Editor" }))
+          ? resolve(msg`Open ${{ app: "Unreal Editor" }}`)
           : resolve(msg("Open in file viewer")),
       },
       ...(fileChipMetadata(target)

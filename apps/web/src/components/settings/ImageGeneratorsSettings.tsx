@@ -82,8 +82,8 @@ export function ImageGeneratorsSettings({
       >
         {entries.length === 0 ? (
           <SettingsRow
-            title={gt("No image APIs yet")}
-            description={gt("Save image generation API URLs and keys for this environment.")}
+            title={gt`No image APIs yet`}
+            description={gt`Save image generation API URLs and keys for this environment.`}
           />
         ) : null}
         {entries.map(([id, config]) => {
@@ -94,7 +94,7 @@ export function ImageGeneratorsSettings({
               title={name}
               description={
                 <span className="block truncate">
-                  {config.enabled ? "" : `${gt("Off")} · `}
+                  {config.enabled ? "" : `${gt`Off`} · `}
                   {config.baseUrl}
                 </span>
               }
@@ -107,7 +107,7 @@ export function ImageGeneratorsSettings({
                           <Button
                             size="icon-sm"
                             variant="ghost-muted"
-                            aria-label={gt("More actions for {name}", { name })}
+                            aria-label={gt`More actions for ${{ name }}`}
                           />
                         }
                       >
@@ -127,7 +127,7 @@ export function ImageGeneratorsSettings({
                       onCheckedChange={(enabled) =>
                         updateSettings({ imageGenerators: { [id]: { ...config, enabled } } })
                       }
-                      aria-label={gt("Enable {name}", { name })}
+                      aria-label={gt`Enable ${{ name }}`}
                     />
                   </div>
                 )
@@ -225,9 +225,9 @@ function ImageGeneratorDialog({
     >
       <DialogPopup className="max-w-md">
         <DialogHeader>
-          <DialogTitle>{existing ? gt("Edit image API") : gt("Add image API")}</DialogTitle>
+          <DialogTitle>{existing ? gt`Edit image API` : gt`Add image API`}</DialogTitle>
           <DialogDescription>
-            {gt("Save an image generation API endpoint and key on this environment.")}
+            {gt`Save an image generation API endpoint and key on this environment.`}
           </DialogDescription>
         </DialogHeader>
         <DialogPanel>
@@ -270,7 +270,7 @@ function ImageGeneratorDialog({
               </Label>
               <SecretSourceInput
                 id="image-generator-key"
-                aria-label={gt("API key")}
+                aria-label={gt`API key`}
                 value={keyDraft}
                 configured={storedKey !== ""}
                 sources={secretSources}
@@ -286,7 +286,7 @@ function ImageGeneratorDialog({
                 id="image-generator-label"
                 value={label}
                 onChange={(event) => setLabel(event.target.value)}
-                placeholder={gt("e.g. Image service")}
+                placeholder={gt`e.g. Image service`}
               />
             </div>
           </form>
