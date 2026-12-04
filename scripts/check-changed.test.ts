@@ -157,7 +157,7 @@ describe("check:changed", () => {
         vitestTests: ["apps/server/src/ws.test.ts", "scripts/check-changed.test.ts"],
         nodeTests: [
           ".github/scripts/ci-changes.test.cjs",
-          ".github\\scripts\\thread-transfer-report.test.cjs",
+          ".github/scripts/thread-transfer-report.test.cjs",
         ],
       },
     );
@@ -181,6 +181,21 @@ describe("check:changed", () => {
     assert.deepStrictEqual(commandLineBatches([], "win32"), [[]]);
   });
 
+  it("passes each test once when git and the sibling scan spell it with different separators", () => {
+    assert.deepStrictEqual(
+      splitTests([
+        "scripts/check-changed.test.ts",
+        NodePath.win32.join("scripts", "check-changed.test.ts"),
+        ".github/scripts/ci-changes.test.cjs",
+        NodePath.win32.join(".github", "scripts", "ci-changes.test.cjs"),
+      ]),
+      {
+        vitestTests: ["scripts/check-changed.test.ts"],
+        nodeTests: [".github/scripts/ci-changes.test.cjs"],
+      },
+    );
+  });
+
   it.effect("fails instead of returning an empty file list when git exits nonzero", () => {
     const spawner = (exitCode: number) =>
       ChildProcessSpawner.make(() =>
@@ -188,6 +203,10 @@ describe("check:changed", () => {
           ChildProcessSpawner.makeHandle({
             pid: ChildProcessSpawner.ProcessId(1),
             exitCode: Effect.succeed(ChildProcessSpawner.ExitCode(exitCode)),
+            exitStatus: Effect.succeed({
+              _tag: "Exited",
+              code: ChildProcessSpawner.ExitCode(exitCode),
+            }),
             isRunning: Effect.succeed(false),
             kill: () => Effect.void,
             unref: Effect.succeed(Effect.void),
