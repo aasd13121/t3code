@@ -198,10 +198,12 @@ jobs:
 
           catalogs=()
           budget_file=""
+          ci_workflow=""
           leftovers=()
           for path in "${conflicts[@]}"; do
             case "$path" in
               apps/server/src/provider/agentContextBudget.json) budget_file="$path" ;;
+              .github/workflows/ci.yml) ci_workflow="$path" ;;
               *"/src/i18n/translations/"*.json) catalogs+=("$path") ;;
               *) leftovers+=("$path") ;;
             esac
@@ -230,6 +232,14 @@ jobs:
           if [[ "${#catalogs[@]}" -gt 0 ]]; then
             if ! node "$REPAIR" --translate "${catalogs[@]}"; then
               leftovers+=("${catalogs[@]}")
+            fi
+          fi
+
+          # Upstream and the fork both append a script to ci.yml's one
+          # `node --test` line, so keeping every argument is the resolution.
+          if [[ -n "$ci_workflow" ]]; then
+            if ! node "$REPAIR" --ci-node-tests "$ci_workflow"; then
+              leftovers+=("$ci_workflow")
             fi
           fi
 
