@@ -134,6 +134,39 @@ function resolveBudget(text, measured, label) {
 
 const ANSI_SGR = /\u001b\[[0-9;]*m/g;
 
+/**
+ * Both sides append test scripts to one `node --test` line in ci.yml, so the
+ * union of the arguments is the resolution. A hunk that is not that shape stays
+ * conflicted.
+ */
+function resolveNodeTestList(text) {
+  let resolved = false;
+  let unsupported = false;
+  const merged = text.replace(
+    /^<<<<<<< [^\n]*\n([^\n]*)\n=======\n([^\n]*)\n>>>>>>> [^\n]*\n/gm,
+    (whole, oursLine, theirsLine) => {
+      const oursAt = oursLine.indexOf("node --test");
+      const theirsAt = theirsLine.indexOf("node --test");
+      if (oursAt === -1 || theirsAt === -1) {
+        unsupported = true;
+        return whole;
+      }
+      const oursArgs = oursLine.slice(oursAt).trim().split(/\s+/);
+      const extra = theirsLine
+        .slice(theirsAt)
+        .trim()
+        .split(/\s+/)
+        .slice(2)
+        .filter((arg) => !oursArgs.includes(arg));
+      resolved = true;
+      const mergedArgs = [...oursArgs.slice(0, 2), ...extra, ...oursArgs.slice(2)];
+      return `${oursLine.slice(0, oursAt)}${mergedArgs.join(" ")}\n`;
+    },
+  );
+  if (!resolved || unsupported) return null;
+  return merged;
+}
+
 /** Reads the measured values out of AgentContextBudget.test.ts's failure output. */
 function parseMeasuredBudget(rawOutput) {
   // The reporter colors the numbers, so `8106` arrives as `\e[33m8106\e[39m`.
@@ -292,12 +325,26 @@ function main(argv) {
     process.stdout.write(`${JSON.stringify(measured)}\n`);
     return 0;
   }
+  if (mode === "--ci-node-tests") {
+    const [path] = rest;
+    if (path === undefined) {
+      console.error("usage: --ci-node-tests <path>");
+      return 2;
+    }
+    const merged = resolveNodeTestList(NodeFS.readFileSync(path, "utf8"));
+    if (merged === null) {
+      console.error(`unresolved: ${path}`);
+      return 1;
+    }
+    NodeFS.writeFileSync(path, merged);
+    return 0;
+  }
   if (mode === "--check-catalogs") {
     const [root = process.cwd()] = rest;
     return checkCatalogs(root) ? 0 : 1;
   }
   console.error(
-    "usage: resolve-fork-merge-conflicts.cjs --list <path>... | --translate <path>... | --budget <path> <measured> | --clear-budget <path> | --measured <output> | --check-catalogs [root]",
+    "usage: resolve-fork-merge-conflicts.cjs --list <path>... | --translate <path>... | --budget <path> <measured> | --clear-budget <path> | --measured <output> | --ci-node-tests <path> | --check-catalogs [root]",
   );
   return 2;
 }
@@ -311,6 +358,7 @@ module.exports = {
   parseMeasuredBudget,
   resolveBudget,
   resolveCatalog,
+  resolveNodeTestList,
 };
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));

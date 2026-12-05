@@ -12,6 +12,7 @@ const {
   parseMeasuredBudget,
   resolveBudget,
   resolveCatalog,
+  resolveNodeTestList,
 } = require("./resolve-fork-merge-conflicts.cjs");
 
 // The shapes below are the ones the fork's real merges produced: a locale catalog
@@ -282,4 +283,34 @@ test("--check-catalogs ignores extra keys but catches a dropped one", () => {
   } finally {
     NodeFS.rmSync(directory, { recursive: true, force: true });
   }
+});
+
+test("resolveNodeTestList keeps the scripts both sides added", () => {
+  const conflicted = `        run: |
+          foo
+<<<<<<< HEAD
+        run: node --test .github/scripts/a.test.cjs .github/scripts/fork.test.cjs
+=======
+        run: node --test .github/scripts/b.test.cjs .github/scripts/a.test.cjs
+>>>>>>> v0.1.14-nightly.20261205.5748
+          bar
+`;
+  assert.equal(
+    resolveNodeTestList(conflicted),
+    `        run: |
+          foo
+        run: node --test .github/scripts/b.test.cjs .github/scripts/a.test.cjs .github/scripts/fork.test.cjs
+          bar
+`,
+  );
+});
+
+test("resolveNodeTestList leaves a hunk it cannot read alone", () => {
+  const conflicted = `<<<<<<< HEAD
+const a = 1;
+=======
+const a = 2;
+>>>>>>> upstream
+`;
+  assert.equal(resolveNodeTestList(conflicted), null);
 });

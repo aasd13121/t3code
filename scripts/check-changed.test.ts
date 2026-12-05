@@ -22,6 +22,7 @@ import {
   docReaderTests,
   gitLines,
   ignoredCheckInputs,
+  localTests,
   runSteps,
   splitTests,
   type Step,
@@ -173,6 +174,18 @@ describe("check:changed", () => {
       // the 32767-character limit.
       assert.ok(batch.join(" ").length < 30_000, `batch is ${batch.join(" ").length} characters`);
     }
+  });
+
+  it("leaves the platform-bound suite to Linux on Windows", () => {
+    const split = splitTests([
+      "apps/server/src/process/externalLauncher.test.ts",
+      "apps/server/src/ws.test.ts",
+    ]);
+    assert.deepStrictEqual(localTests(split, "win32"), ["apps/server/src/ws.test.ts"]);
+    assert.deepStrictEqual(localTests(split, "linux"), [
+      "apps/server/src/process/externalLauncher.test.ts",
+      "apps/server/src/ws.test.ts",
+    ]);
   });
 
   it("passes one command line elsewhere, where the limit does not apply", () => {

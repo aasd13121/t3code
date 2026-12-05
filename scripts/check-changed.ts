@@ -223,6 +223,16 @@ export const splitTests = (tests: Iterable<string>) => {
   };
 };
 
+// This suite chmods real temp files to 0755 and expects the Windows fallback
+// shell to be missing. A Windows host can reproduce neither, so its darwin and
+// linux cases fail here no matter what the code does. CI runs it on Linux.
+export const PLATFORM_BOUND_TESTS = new Set(["apps/server/src/process/externalLauncher.test.ts"]);
+
+export const localTests = (split: ReturnType<typeof splitTests>, platform: NodeJS.Platform) =>
+  platform === "win32"
+    ? split.vitestTests.filter((file) => !PLATFORM_BOUND_TESTS.has(file))
+    : split.vitestTests;
+
 // Windows caps the whole CreateProcess command line at 32767 characters, so a
 // merge touching many files fails to spawn before the tool ever runs. Leave room
 // for the executable and the step's own flags; the budget only matters on win32,
@@ -386,7 +396,9 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
   for (const test of docReaderTests(files)) tests.add(test);
   // It reads files other than the ones beside it, so no changed file selects it.
   if (affected.includes("t3")) tests.add("apps/server/src/provider/AgentContextBudget.test.ts");
-  const { vitestTests, nodeTests } = splitTests(tests);
+  const split = splitTests(tests);
+  const vitestTests = localTests(split, platform);
+  const { nodeTests } = split;
 
   // React Compiler coverage compiles every client source file, so run only the
   // changed files' cases, in one extra step: a -t filter in the main test step
