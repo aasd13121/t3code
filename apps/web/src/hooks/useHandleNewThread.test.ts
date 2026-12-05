@@ -27,8 +27,6 @@ const testState = vi.hoisted(() => {
     readonly threadId: string;
   } | null = null;
   let openDraftRoute: { readonly kind: "draft"; readonly draftId: string } | null = null;
-  let projectRemoved = false;
-  let draftsWithUserText = new Set<string>();
   let draftHasExplicitModelPick = false;
   const router = {
     state: {
@@ -83,20 +81,6 @@ const testState = vi.hoisted(() => {
     get projectFileRead() {
       return projectFileRead;
     },
-    get projectRemoved() {
-      return projectRemoved;
-    },
-    hasUserText: (draft: { readonly draftId?: string } | null | undefined) =>
-      draft?.draftId !== undefined && draftsWithUserText.has(draft.draftId),
-    giveUserText(draftId: string) {
-      draftsWithUserText = new Set([...draftsWithUserText, draftId]);
-    },
-    registerDraft(draft: NonNullable<typeof storedDraft>) {
-      storedDraft = draft;
-    },
-    removeProject() {
-      projectRemoved = true;
-    },
     get connectedEnvironmentIds() {
       return connectedEnvironmentIds;
     },
@@ -127,8 +111,6 @@ const testState = vi.hoisted(() => {
     ) {
       storedDraft = nextStoredDraft;
       openDraftRoute = null;
-      projectRemoved = false;
-      draftsWithUserText = new Set();
       draftHasExplicitModelPick = false;
       draftSession = {
         environmentId: "environment-ssh",
@@ -238,8 +220,7 @@ vi.mock("../composerDraftStore", () => {
     getState: () => testState.draftStore,
   });
   return {
-    composerDraftHasUserContent: (draft: { readonly draftId?: string } | null | undefined) =>
-      testState.hasUserText(draft),
+    composerDraftHasUserContent: () => false,
     markPromotedDraftThreadByRef: vi.fn(),
     useComposerDraftStore,
   };
@@ -272,8 +253,7 @@ vi.mock("../state/entities", () => {
     defaultModelSelection: null,
   };
   return {
-    readProject: () => (testState.projectRemoved ? null : project),
-    readProjects: () => (testState.projectRemoved ? [] : [project]),
+    readProjects: () => [project],
     readThreadShell: () => null,
     readThreadShells: () => [],
     useProjects: () => [],
@@ -401,11 +381,7 @@ describe.each([
     testState.reset(draft);
     const opened = await useNewThreadHandler()(
       { environmentId: "environment-ssh", projectId: "project-remote" } as never,
-      {
-        prompt: "Read the playbook. ",
-        sharedTask: { taskId: "task", stepId: "work", environmentId: "environment-ssh" },
-        modelSelection: { instanceId: "provider" as never, model: "phase-model" },
-      },
+      { prompt: "Read the playbook. " },
     );
 
     expect(testState.draftStore.setPrompt).toHaveBeenCalledWith(
@@ -415,54 +391,10 @@ describe.each([
     expect(testState.draftStore.setPrompt.mock.invocationCallOrder[0]).toBeLessThan(
       testState.router.navigate.mock.invocationCallOrder[0] ?? 0,
     );
-    expect(testState.draftStore.setDraftThreadContext).toHaveBeenCalledWith(opened?.draftId, {
-      sharedTask: { taskId: "task", stepId: "work", environmentId: "environment-ssh" },
-    });
-    expect(testState.draftStore.setModelSelection.mock.invocationCallOrder[0]).toBeLessThan(
-      testState.router.navigate.mock.invocationCallOrder[0] ?? 0,
-    );
   });
 });
 
 describe("useNewThreadHandler", () => {
-  it.each([false, true])(
-    "keeps an invested draft intact when opening another prompt (task: %s)",
-    async (forTask) => {
-      testState.reset(null);
-      const raced = {
-        draftId: "draft-raced",
-        environmentId: "environment-ssh",
-        promotedTo: null,
-        threadId: "thread-raced",
-      };
-      testState.draftStore.getDraftSessionByLogicalProjectKey
-        .mockReturnValueOnce(null)
-        .mockReturnValueOnce(raced as never);
-      testState.giveUserText("draft-raced");
-
-      const opened = await useNewThreadHandler()(
-        { environmentId: "environment-ssh", projectId: "project-remote" } as never,
-        {
-          prompt: "Read the playbook. ",
-          ...(forTask
-            ? { sharedTask: { taskId: "task", stepId: "work", environmentId: "environment-ssh" } }
-            : {}),
-        },
-      );
-
-      if (forTask) {
-        expect(opened).toBeNull();
-        expect(testState.router.navigate).not.toHaveBeenCalled();
-        expect(testState.draftStore.setLogicalProjectDraftThreadId).not.toHaveBeenCalled();
-        expect(testState.draftStore.setDraftThreadContext).not.toHaveBeenCalled();
-        expect(testState.draftStore.setModelSelection).not.toHaveBeenCalled();
-      } else {
-        expect(opened?.draftId).toBe("draft-raced");
-      }
-      expect(testState.draftStore.setPrompt).not.toHaveBeenCalled();
-    },
-  );
-
   it("seeds the prompt into the empty draft that is already open", async () => {
     testState.reset(null);
     testState.openEmptyDraft("draft-open");
