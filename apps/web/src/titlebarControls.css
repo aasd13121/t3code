@@ -1,0 +1,9 @@
+:root {
+  --workspace-titlebar-controls-width: 7rem;
+  --workspace-titlebar-controls-inset: calc(
+    var(--workspace-titlebar-controls-width) + var(--spacing) * 2
+  );
+  --workspace-titlebar-controls-right-inset: calc(
+    var(--workspace-titlebar-controls-inset) + var(--workspace-controls-right)
+  );
+}
