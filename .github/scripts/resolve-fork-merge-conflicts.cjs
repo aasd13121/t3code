@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off globalConsole:off - A CI-only one-shot; plain Node keeps it dependency-free.
+// @effect-diagnostics nodeBuiltinImport:off globalConsole:off - A CI-only one-shot using Git's merge index.
 //
 // Repairs the two merge conflicts that break the fork's automatic upstream merge
 // most often, without a person in the loop:
@@ -14,9 +14,8 @@
 //   i18n translations/*.json Locale catalogs are flat objects keyed by a hash of
 //                            the source string. Both sides add keys in different
 //                            places, so a content merge conflicts even though the
-//                            union is well defined. Keys are resolved by value:
-//                            this script merges the key sets and keeps whichever
-//                            side already had a translation for each key.
+//                            translation trees can be merged by key against the
+//                            common base, including changes and deletions.
 //
 // Usage:
 //   node .github/scripts/resolve-fork-merge-conflicts.cjs --list
@@ -35,8 +34,11 @@
 //
 // The caller resolves anything this script cannot: it exits 1 with the remaining
 // paths so the workflow can fall back to opening an issue.
+const { execFileSync } = require("node:child_process");
 const NodeFS = require("node:fs");
 const NodePath = require("node:path");
+const { isDeepStrictEqual } = require("node:util");
+const { vitePlusCommand } = require("../../scripts/check-changed-command.ts");
 
 const BUDGET_BASENAME = "agentContextBudget.json";
 const CATALOG_PATH = /(^|\/)src\/i18n\/translations\/[^/]+\.json$/;
@@ -88,24 +90,33 @@ function parseConflictedObject(text, label) {
   return sides;
 }
 
-/**
- * Merges two flat catalogs by key, keeping the fork's order and appending new
- * keys. Sorting would rewrite every line and conflict everywhere next time.
- * A key both sides translated keeps the fork's wording.
- */
-function mergeCatalogs(ours, theirs) {
+function mergeCatalogs(base, ours, theirs) {
   const merged = {};
-  for (const key of Object.keys(ours)) merged[key] = ours[key];
-  for (const key of Object.keys(theirs)) {
-    if (!(key in merged)) merged[key] = theirs[key];
+  // Upstream order keeps its generated entries stable. Fork-only entries follow them.
+  for (const key of new Set([...Object.keys(theirs), ...Object.keys(ours)])) {
+    let value;
+    if (isDeepStrictEqual(ours[key], base[key])) value = theirs[key];
+    else if (isDeepStrictEqual(theirs[key], base[key])) value = ours[key];
+    else value = Object.hasOwn(ours, key) ? ours[key] : theirs[key];
+    if (value !== undefined) merged[key] = value;
   }
   return merged;
 }
 
-function resolveCatalog(text, label) {
-  const sides = parseConflictedObject(text, label);
-  if (sides === null) return null;
-  return { merged: mergeCatalogs(sides.ours, sides.theirs) };
+function readCatalogMerge(path) {
+  const git = (args) =>
+    execFileSync("git", args, {
+      cwd: NodePath.dirname(path),
+      encoding: "utf8",
+      maxBuffer: 32 * 1024 * 1024,
+    });
+  const stages = {};
+  const entries = git(["ls-files", "--unmerged", "--", NodePath.basename(path)]);
+  for (const [, blob, stage] of entries.matchAll(/^\d+ ([a-f\d]+) ([123])\t/gm)) {
+    stages[stage] = JSON.parse(git(["cat-file", "blob", blob]));
+  }
+  if (!stages[2] || !stages[3]) throw new Error(`${path}: missing conflicted catalogs`);
+  return mergeCatalogs(stages[1] ?? {}, stages[2], stages[3]);
 }
 
 function resolveBudget(text, measured, label) {
@@ -254,21 +265,19 @@ function main(argv) {
   if (mode === "--translate") {
     const unresolved = [];
     for (const path of rest) {
-      const label = NodePath.basename(path);
       if (!isCatalogPath(path)) {
         unresolved.push(path);
         continue;
       }
-      const text = NodeFS.readFileSync(path, "utf8");
-      const result = resolveCatalog(text, label);
-      if (result === null) {
-        unresolved.push(path);
-        continue;
-      }
-      writeJson(path, result.merged);
+      writeJson(path, readCatalogMerge(path));
     }
     for (const path of unresolved) console.error(`unresolved: ${path}`);
-    return unresolved.length === 0 ? 0 : 1;
+    if (unresolved.length > 0) return 1;
+    if (rest.length > 0) {
+      const [command, args] = vitePlusCommand(["fmt", ...rest]);
+      execFileSync(command, args, { stdio: "inherit" });
+    }
+    return 0;
   }
   if (mode === "--budget") {
     const [path, measuredFile] = rest;
@@ -357,7 +366,6 @@ module.exports = {
   parseConflictedObject,
   parseMeasuredBudget,
   resolveBudget,
-  resolveCatalog,
   resolveNodeTestList,
 };
 

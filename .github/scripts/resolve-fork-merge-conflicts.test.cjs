@@ -11,7 +11,6 @@ const {
   parseConflictedObject,
   parseMeasuredBudget,
   resolveBudget,
-  resolveCatalog,
   resolveNodeTestList,
 } = require("./resolve-fork-merge-conflicts.cjs");
 
@@ -88,6 +87,7 @@ test("parseConflictedObject returns null without markers", () => {
 
 test("mergeCatalogs keeps every key and prefers the fork wording", () => {
   const merged = mergeCatalogs(
+    {},
     { aaaa: "a", cccc: "fork", dddd: "fork" },
     { aaaa: "a", cccc: "upstream", eeee: "upstream" },
   );
@@ -99,21 +99,20 @@ test("mergeCatalogs keeps every key and prefers the fork wording", () => {
   });
 });
 
-test("mergeCatalogs keeps the fork's key order and appends new keys", () => {
-  // Sorting would rewrite every line and make the next merge conflict everywhere.
-  const merged = mergeCatalogs({ b: "2", a: "1" }, { c: "3", b: "2" });
-  assert.deepEqual(Object.keys(merged), ["b", "a", "c"]);
+test("mergeCatalogs keeps upstream's key order and appends fork-only keys", () => {
+  const merged = mergeCatalogs({}, { b: "2", a: "1" }, { c: "3", b: "2" });
+  assert.deepEqual(Object.keys(merged), ["c", "b", "a"]);
 });
 
-test("resolveCatalog resolves a real conflict", () => {
-  const result = resolveCatalog(catalogConflict, "zh.json");
-  assert.deepEqual(result.merged, {
-    aaaa: "shared key, untouched",
-    bbbb: "fork-only translation",
-    cccc: "fork added this",
-    dddd: "fork added that",
-    eeee: "upstream added this",
-  });
+test("mergeCatalogs retains one-sided edits and removes keys deleted on either side", () => {
+  const base = { a: ["before", ["name"]], b: "removed upstream", c: "removed in fork" };
+  const upstream = { a: ["after", ["name"]], c: "removed in fork" };
+  assert.deepEqual(
+    mergeCatalogs(base, { a: ["before", ["name"]], b: "removed upstream" }, upstream),
+    {
+      a: ["after", ["name"]],
+    },
+  );
 });
 
 test("resolveBudget takes the measured values over both sides", () => {
@@ -222,7 +221,21 @@ test("the CLI resolves files in place", () => {
 
     const { execFileSync } = require("node:child_process");
     const script = NodePath.join(__dirname, "resolve-fork-merge-conflicts.cjs");
+    const git = (args, input) =>
+      execFileSync("git", args, { cwd: directory, input, encoding: "utf8" });
+    git(["init", "--quiet"]);
+    const relative = "apps/web/src/i18n/translations/zh.json";
+    const sides = [{ b: "fork" }, { a: ["new", ["name"]] }];
+    const stages = sides.map((side, index) => {
+      const blob = git(["hash-object", "-w", "--stdin"], JSON.stringify(side)).trim();
+      return `100644 ${blob} ${index + 2}\t${relative}\n`;
+    });
+    git(["update-index", "--index-info"], stages.join(""));
     execFileSync(process.execPath, [script, "--translate", catalog]);
+    assert.equal(
+      NodeFS.readFileSync(catalog, "utf8").replaceAll("\r\n", "\n"),
+      '{\n  "a": ["new", ["name"]],\n  "b": "fork"\n}\n',
+    );
     // The budget goes through the same three passes the workflow runs.
     execFileSync(process.execPath, [script, "--clear-budget", budget]);
     execFileSync(process.execPath, [script, "--budget", budget, measured]);
