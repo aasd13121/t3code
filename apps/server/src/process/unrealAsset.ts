@@ -5,10 +5,14 @@ import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import { executeUnrealPython } from "./unrealPythonRemote.ts";
+import { prepareUnrealWindowsFocus, UnrealWindow } from "./unrealWindowsFocus.ts";
+
 const OpenReply = Schema.Struct({
   reason: Schema.Union([UnrealAssetOpenError.fields.reason, Schema.Literal("opened")]),
+  window: Schema.optionalKey(Schema.Unknown),
 });
 const decodeOpenReply = Schema.decodeUnknownEffect(Schema.fromJsonString(OpenReply));
+const decodeUnrealWindow = Schema.decodeUnknownOption(UnrealWindow);
 
 const readOptionalConfig = Effect.fn("unrealAsset.readOptionalConfig")(function* (file: string) {
   const fs = yield* FileSystem.FileSystem;
@@ -142,7 +146,48 @@ const resolveAsset = Effect.fn("unrealAsset.resolveAsset")(function* (input: Ope
 
 function openAssetCommand(asset: { projectFile: string; assetPath: string; file: string }): string {
   const payload = JSON.stringify(JSON.stringify(asset));
-  return `import json, os, unreal
+  return `import json, os, sys, unreal
+def _t3_asset_window():
+    import ctypes
+    from ctypes import wintypes
+
+    user32 = ctypes.windll.user32
+    user32.GetActiveWindow.restype = wintypes.HWND
+    user32.IsWindowVisible.argtypes = [wintypes.HWND]
+    user32.GetWindowTextLengthW.argtypes = [wintypes.HWND]
+    user32.GetClassNameW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
+    user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
+    process_id = os.getpid()
+
+    def is_editor_window(handle):
+        owner = wintypes.DWORD()
+        user32.GetWindowThreadProcessId(handle, ctypes.byref(owner))
+        if (owner.value != process_id or not user32.IsWindowVisible(handle)
+                or not user32.GetWindowTextLengthW(handle)):
+            return False
+        class_name = ctypes.create_unicode_buffer(64)
+        user32.GetClassNameW(handle, class_name, len(class_name))
+        return class_name.value == 'UnrealWindow'
+
+    handle = user32.GetActiveWindow()
+    if handle and is_editor_window(handle):
+        return {'handle': handle, 'processId': process_id}
+
+    callback = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    user32.EnumWindows.argtypes = [callback, wintypes.LPARAM]
+    result = None
+
+    @callback
+    def first_editor_window(handle, _):
+        nonlocal result
+        if is_editor_window(handle):
+            result = {'handle': handle, 'processId': process_id}
+            return False
+        return True
+
+    user32.EnumWindows(first_editor_window, 0)
+    return result
+
 def _t3_open_asset():
     request = json.loads(${payload})
     if not hasattr(unreal, 'EditorAssetLibrary'):
@@ -162,17 +207,27 @@ def _t3_open_asset():
         return {'reason': 'asset-not-found'}
     unreal.EditorAssetLibrary.sync_browser_to_objects([asset.get_path_name()])
     opened = unreal.get_editor_subsystem(unreal.AssetEditorSubsystem).open_editor_for_assets([asset])
-    return {'reason': 'opened' if opened else 'open-failed'}
+    if not opened:
+        return {'reason': 'open-failed'}
+    reply = {'reason': 'opened'}
+    if sys.platform == 'win32':
+        try:
+            reply['window'] = _t3_asset_window()
+        except Exception:
+            pass
+    return reply
 try:
     print('T3_UNREAL_ASSET_RESULT ' + json.dumps(_t3_open_asset()))
 except Exception:
     print('T3_UNREAL_ASSET_RESULT ' + json.dumps({'reason': 'open-failed'}))
-del _t3_open_asset
+del _t3_open_asset, _t3_asset_window
 `;
 }
 
 export const openUnrealAsset = Effect.fn("externalLauncher.openUnrealAsset")(
   function* (input: OpenUnrealAssetInput) {
+    const focus =
+      (yield* HostProcess.Platform) === "win32" ? yield* prepareUnrealWindowsFocus() : undefined;
     const asset = yield* resolveAsset(input).pipe(
       Effect.catchTags({
         PlatformError: () => Effect.fail(new UnrealAssetOpenError({ reason: "invalid-path" })),
@@ -189,6 +244,8 @@ export const openUnrealAsset = Effect.fn("externalLauncher.openUnrealAsset")(
     );
     if (opened.reason !== "opened")
       return yield* new UnrealAssetOpenError({ reason: opened.reason });
+    const window = decodeUnrealWindow(opened.window);
+    if (focus && window._tag === "Some") yield* focus(window.value);
   },
   Effect.timeout("15 seconds"),
   Effect.catchTags({
