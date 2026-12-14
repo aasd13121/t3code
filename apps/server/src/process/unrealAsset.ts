@@ -240,6 +240,7 @@ export const openUnrealAsset = Effect.fn("externalLauncher.openUnrealAsset")(
       .flatMap((item) => item.output.split(/\r?\n/))
       .find((line) => line.startsWith(marker));
     const opened = yield* decodeOpenReply(result?.slice(marker.length)).pipe(
+      Effect.tapError((error) => Effect.logDebug("unrealAsset: invalid open reply", { error })),
       Effect.mapError(() => new UnrealAssetOpenError({ reason: "open-failed" })),
     );
     if (opened.reason !== "opened")

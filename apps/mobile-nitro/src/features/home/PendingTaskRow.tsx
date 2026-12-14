@@ -194,7 +194,7 @@ export function PendingTaskRow(props: {
                 minHeight: TITLE_LINE_HEIGHT,
               }}
             >
-              <Icon name="exclamationmark.circle" size={13} color={theme.danger} />
+              <Icon name="exclamationmark.circle.fill" size={13} color={theme.danger} />
               <Text fontSize={13} fontWeight="bold" color={theme.danger}>
                 {m(msg({ context: "thread status" })`Failed`)}
               </Text>
@@ -226,7 +226,13 @@ export function PendingTaskRow(props: {
                 color={tone.tertiary}
               />
             ) : null}
-            <Text fontSize={13} color={tone.muted} numberOfLines={1} layout={{ flexShrink: 1 }}>
+            <Text
+              fontSize={13}
+              color={tone.muted}
+              numberOfLines={1}
+              iosRenderer="label"
+              layout={{ flexShrink: 1 }}
+            >
               {[task.branch, props.environmentLabel].filter((part) => part !== null).join("  ·  ")}
             </Text>
           </View>

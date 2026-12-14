@@ -1,12 +1,7 @@
-// @effect-diagnostics nodeBuiltinImport:off - A tiny loopback HTTP proxy needs node:http/https.
-//
-// Some Codex relays (e.g. api666) reject T3's codex sessions with
-// "This account only allows Codex official clients" because they gate on the
-// presence of the `X-Codex-Turn-Metadata` request header. `codex exec` sends it,
-// but the `codex app-server` process T3 spawns does not, and it ignores
-// `model_providers.*.http_headers`. So T3 runs this loopback proxy, points the
-// provider base_url at it via `-c`, and the proxy re-adds the official-client
-// headers before forwarding to the real relay.
+/* oxlint-disable effecttsgo/node-builtin-import -- A tiny loopback HTTP proxy needs node:http/https. */
+// Some Codex relays reject `codex app-server` sessions lacking `X-Codex-Turn-Metadata`
+// and `codex app-server` ignores `model_providers.*.http_headers`. Pointing base_url
+// at this loopback proxy re-adds the header before forwarding to the real relay.
 
 import * as NodeFS from "node:fs";
 import * as NodeHttp from "node:http";

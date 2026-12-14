@@ -51,8 +51,9 @@ export function installCommandPaletteCommands(
   router: AnyRouter,
   options: Pick<CommandScopeOptions, "keybindings"> = {},
 ): () => void {
+  const readRouteTarget = () => resolveThreadRouteTarget(router.state.matches.at(-1)?.params ?? {});
   const readRouteThreadRef = () => {
-    const target = resolveThreadRouteTarget(router.state.matches.at(-1)?.params ?? {});
+    const target = readRouteTarget();
     if (target?.kind === "server") return target.threadRef;
     const draft =
       target?.kind === "draft"
@@ -138,7 +139,8 @@ export function installCommandPaletteCommands(
       ...options,
       when: isCommandPaletteShortcutEvent,
       context: () => {
-        const threadRef = readRouteThreadRef();
+        const target = readRouteTarget();
+        const threadRef = target?.kind === "server" ? target.threadRef : null;
         return {
           terminalOpen: threadRef
             ? selectThreadTerminalUiState(
@@ -152,6 +154,7 @@ export function installCommandPaletteCommands(
               "preview"
             : false,
           usagePageOpen: router.state.location.pathname === "/usage",
+          draftThreadRoute: target?.kind === "draft",
         };
       },
     },

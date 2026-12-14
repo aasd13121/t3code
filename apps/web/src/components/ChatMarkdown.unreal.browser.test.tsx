@@ -1,3 +1,4 @@
+/* oxlint-disable t3code/no-mock-soup-in-tests -- Fork-only test kept out of upstream's allowlist to avoid nightly merge conflicts. */
 // Fork-owned browser case: Unreal asset links open in the editor instead of the binary
 // preview. It lives apart from ChatMarkdown.browser.test.tsx so upstream's file stays
 // unmodified on every nightly.

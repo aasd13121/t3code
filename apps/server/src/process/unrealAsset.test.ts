@@ -1,4 +1,3 @@
-// @effect-diagnostics nodeBuiltinImport:off - a local UDP/TCP fixture exercises Unreal's official wire protocol.
 import * as NodeDgram from "node:dgram";
 import * as NodeNet from "node:net";
 import * as NodeServices from "@effect/platform-node/NodeServices";

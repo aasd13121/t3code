@@ -1,3 +1,4 @@
+/* oxlint-disable t3code/no-mock-soup-in-tests -- Fork-only test kept out of upstream's allowlist to avoid nightly merge conflicts. */
 // Fork-owned cases for the shared-task RPCs. Kept out of commandPermissions.test.ts so
 // upstream's method table stays byte-identical and nightly merges do not conflict.
 import { describe, expect, it } from "@effect/vitest";

@@ -1,4 +1,5 @@
-// @effect-diagnostics nodeBuiltinImport:off -- The URL-response test serves a local HTTP fixture.
+/* oxlint-disable effecttsgo/node-builtin-import -- The URL-response test serves a local HTTP fixture. */
+/* oxlint-disable t3code/no-mock-soup-in-tests -- Fork-only test kept out of upstream's allowlist to avoid nightly merge conflicts. */
 import * as NodeHttp from "node:http";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";

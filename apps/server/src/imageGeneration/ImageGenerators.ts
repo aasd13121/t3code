@@ -166,15 +166,25 @@ const readBytes = Effect.fn("ImageGenerators.readBytes")(function* (
   return bytes;
 });
 
+const mapImageError =
+  (reason: ImageGenerationError["reason"]) =>
+  <A, E, R>(effect: Effect.Effect<A, E, R>) =>
+    effect.pipe(
+      Effect.tapError((error) => Effect.logDebug(`ImageGenerators.${reason}`, { error })),
+      Effect.mapError(() => new ImageGenerationError({ reason })),
+    );
+
 const execute = Effect.fn("ImageGenerators.execute")(function* (
   request: HttpClientRequest.HttpClientRequest,
 ) {
   const http = yield* HttpClient.HttpClient;
-  return yield* http.execute(request).pipe(
-    Effect.provideService(FetchHttpClient.RequestInit, { redirect: "error" }),
-    Effect.provideService(HttpClient.TracerPropagationEnabled, false),
-    Effect.mapError(() => new ImageGenerationError({ reason: "request_failed" })),
-  );
+  return yield* http
+    .execute(request)
+    .pipe(
+      Effect.provideService(FetchHttpClient.RequestInit, { redirect: "error" }),
+      Effect.provideService(HttpClient.TracerPropagationEnabled, false),
+      mapImageError("request_failed"),
+    );
 });
 
 /** @public */
@@ -187,7 +197,7 @@ export const make = Effect.gen(function* () {
   const random = yield* SecureRandom.SecureRandom;
   const http = yield* HttpClient.HttpClient;
   const getSettings = Effect.suspend(() => settings.getSettings).pipe(
-    Effect.mapError(() => new ImageGenerationError({ reason: "settings_unavailable" })),
+    mapImageError("settings_unavailable"),
   );
   const list = Effect.fn("ImageGenerators.list")(
     function* (input: ListImageGeneratorsInput = {}) {
@@ -227,7 +237,7 @@ export const make = Effect.gen(function* () {
       });
       url.pathname = url.pathname.replace(/\/images\/generations$/, "/models");
       const apiKey = yield* requireSettingsSecret(secrets, generator.apiKey).pipe(
-        Effect.mapError(() => new ImageGenerationError({ reason: "secret_unavailable" })),
+        mapImageError("secret_unavailable"),
       );
       const google = isGoogle(url);
       const ids = new Set<string>();
@@ -249,9 +259,7 @@ export const make = Effect.gen(function* () {
         );
         const body = new TextDecoder().decode(bytes);
         if (google) {
-          const models = yield* decodeGoogleModels(body).pipe(
-            Effect.mapError(() => new ImageGenerationError({ reason: "models_unavailable" })),
-          );
+          const models = yield* decodeGoogleModels(body).pipe(mapImageError("models_unavailable"));
           for (const { name } of models.models) {
             const id = name.replace(/^models\//, "").trim();
             if (id) ids.add(id);
@@ -260,9 +268,7 @@ export const make = Effect.gen(function* () {
           if (!pageToken) break;
           if (page === 9) return yield* new ImageGenerationError({ reason: "models_unavailable" });
         } else {
-          const models = yield* decodeModels(body).pipe(
-            Effect.mapError(() => new ImageGenerationError({ reason: "models_unavailable" })),
-          );
+          const models = yield* decodeModels(body).pipe(mapImageError("models_unavailable"));
           for (const { id } of models.data) if (id.trim()) ids.add(id.trim());
           break;
         }
@@ -283,9 +289,7 @@ export const make = Effect.gen(function* () {
   );
   const generate = Effect.fn("ImageGenerators.generate")(
     function* (input: GenerateImageInput) {
-      const parsed = yield* decodeInput(input).pipe(
-        Effect.mapError(() => new ImageGenerationError({ reason: "invalid_request" })),
-      );
+      const parsed = yield* decodeInput(input).pipe(mapImageError("invalid_request"));
       const current = yield* getSettings;
       const generator = current.imageGenerators[parsed.generatorId];
       if (generator === undefined) return yield* new ImageGenerationError({ reason: "not_found" });
@@ -295,7 +299,7 @@ export const make = Effect.gen(function* () {
         catch: () => new ImageGenerationError({ reason: "invalid_endpoint" }),
       });
       const apiKey = yield* requireSettingsSecret(secrets, generator.apiKey).pipe(
-        Effect.mapError(() => new ImageGenerationError({ reason: "secret_unavailable" })),
+        mapImageError("secret_unavailable"),
       );
       const google = isGoogle(url);
       if (
@@ -336,7 +340,7 @@ export const make = Effect.gen(function* () {
       let item: { readonly b64_json?: string; readonly url?: string };
       if (google) {
         const reply = yield* decodeGoogleReply(new TextDecoder().decode(json)).pipe(
-          Effect.mapError(() => new ImageGenerationError({ reason: "invalid_response" })),
+          mapImageError("invalid_response"),
         );
         const image = reply.candidates.flatMap(({ content }) =>
           content.parts.flatMap(({ inlineData }) => (inlineData === undefined ? [] : [inlineData])),
@@ -346,7 +350,7 @@ export const make = Effect.gen(function* () {
         item = { b64_json: image.data };
       } else {
         const reply = yield* decodeReply(new TextDecoder().decode(json)).pipe(
-          Effect.mapError(() => new ImageGenerationError({ reason: "invalid_response" })),
+          mapImageError("invalid_response"),
         );
         item = reply.data[0]!;
       }
@@ -371,9 +375,7 @@ export const make = Effect.gen(function* () {
         }
         // Only the configured host may be private; other returned URLs connect to checked public IPs.
         const transport = McpWebhookTransport.make([url.hostname.replace(/^\[|\]$/g, "")]);
-        yield* transport
-          .check(download)
-          .pipe(Effect.mapError(() => new ImageGenerationError({ reason: "invalid_endpoint" })));
+        yield* transport.check(download).pipe(mapImageError("invalid_endpoint"));
         bytes = yield* execute(HttpClientRequest.get(download.href)).pipe(
           Effect.flatMap((result) => readBytes(result, MAX_IMAGE_BYTES)),
           Effect.provide(transport.layerClient),
@@ -396,10 +398,10 @@ export const make = Effect.gen(function* () {
       const outputPath = path.join(directory, `${yield* random.uuidV4()}.${format.extension}`);
       yield* fileSystem
         .makeDirectory(directory, { recursive: true })
-        .pipe(Effect.mapError(() => new ImageGenerationError({ reason: "write_failed" })));
+        .pipe(mapImageError("write_failed"));
       yield* fileSystem
         .writeFile(outputPath, bytes, { flag: "wx" })
-        .pipe(Effect.mapError(() => new ImageGenerationError({ reason: "write_failed" })));
+        .pipe(mapImageError("write_failed"));
       return {
         generatorId: parsed.generatorId,
         model: parsed.model,

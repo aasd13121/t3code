@@ -1,39 +1,5 @@
-// @effect-diagnostics nodeBuiltinImport:off globalConsole:off - A CI-only one-shot using Git's merge index.
-//
-// Repairs the two merge conflicts that break the fork's automatic upstream merge
-// most often, without a person in the loop:
-//
-//   agentContextBudget.json  A single-value JSON that records the measured agent
-//                            context size. The fork's extra MCP tools always make
-//                            it differ from upstream, and it has no merge surface.
-//                            The measured values come from running
-//                            AgentContextBudget.test.ts, which reports them in its
-//                            assertion failure. Both sides disagree, so either
-//                            value can be discarded.
-//
-//   i18n translations/*.json Locale catalogs are flat objects keyed by a hash of
-//                            the source string. Both sides add keys in different
-//                            places, so a content merge conflicts even though the
-//                            translation trees can be merged by key against the
-//                            common base, including changes and deletions.
-//
-// Usage:
-//   node .github/scripts/resolve-fork-merge-conflicts.cjs --list
-//       Print the conflicted paths, one per line. Exit 0 when there are none.
-//   node .github/scripts/resolve-fork-merge-conflicts.cjs --translate <path>...
-//       Resolve the given conflicted catalogs. --translate is passed to the
-//       budgets resolver below only for the catalogs it handles.
-//   node .github/scripts/resolve-fork-merge-conflicts.cjs --budget <path> <measured-json-file>
-//       Write the measured values to the given conflicted budget file.
-//   node .github/scripts/resolve-fork-merge-conflicts.cjs --clear-budget <path>
-//       Cut a conflicted budget file down to one side so its test can load it.
-//   node .github/scripts/resolve-fork-merge-conflicts.cjs --measured <test-output-file>
-//       Print the measured values parsed from AgentContextBudget.test.ts's failure.
-//   node .github/scripts/resolve-fork-merge-conflicts.cjs --check-catalogs
-//       Fail when a resolved locale catalog no longer matches its source catalog.
-//
-// The caller resolves anything this script cannot: it exits 1 with the remaining
-// paths so the workflow can fall back to opening an issue.
+// Repairs routine fork merge conflicts (agentContextBudget.json, i18n catalogs,
+// and ci.yml node --test lines) using Git's merge index; exits 1 on anything else.
 const { execFileSync } = require("node:child_process");
 const NodeFS = require("node:fs");
 const NodePath = require("node:path");

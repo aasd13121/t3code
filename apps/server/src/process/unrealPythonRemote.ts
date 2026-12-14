@@ -1,5 +1,5 @@
-// @effect-diagnostics nodeBuiltinImport:off - speaks Unreal's built-in UDP discovery and TCP Python protocol.
-// @effect-diagnostics globalTimersInEffect:off - cancellable Node socket callbacks own protocol retransmission and deadlines.
+/* oxlint-disable effecttsgo/node-builtin-import -- speaks Unreal's built-in UDP discovery and TCP Python protocol. */
+/* oxlint-disable effecttsgo/global-timers-in-effect -- cancellable Node socket callbacks own protocol retransmission and deadlines. */
 import * as NodeDgram from "node:dgram";
 import * as NodeNet from "node:net";
 import * as NodeCrypto from "node:crypto";
