@@ -3343,6 +3343,7 @@ function collectUnpackedAsarFiles(
 const countPayloadFiles = Effect.fn("desktopArtifact.countPayloadFiles")(function* (root: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
+  const compileCacheDir = path.join(root, "resources", "server-compile-cache");
   const pendingDirectories = [root];
   let count = 0;
 
@@ -3354,6 +3355,8 @@ const countPayloadFiles = Effect.fn("desktopArtifact.countPayloadFiles")(functio
       const entryPath = path.join(directory, entry);
       const stat = yield* fs.stat(entryPath);
       if (stat.type === "Directory") {
+        // Native-host Windows builds pre-warm V8 bytecode shards here; upstream's Linux cross-build skips it.
+        if (entryPath === compileCacheDir) continue;
         pendingDirectories.push(entryPath);
       } else if (stat.type === "File") {
         count += 1;
