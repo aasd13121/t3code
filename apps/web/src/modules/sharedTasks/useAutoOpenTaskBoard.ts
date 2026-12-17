@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 import { getPanelModule } from "../panelModules";
 import { useRightPanelStore } from "../../rightPanelStore";
-import { useThreadShells } from "../../state/entities";
+import { useQuietThreadShells } from "../../state/entities";
 import { threadFamilies } from "../../state/threads";
 import { useEnvironmentQuery } from "../../state/query";
 import { sharedTaskEnvironment } from "../../state/sharedTasks";
@@ -32,7 +32,8 @@ export function useAutoOpenTaskBoard(input: {
   const projectId = input.projectId;
   const threadRef = input.threadRef;
   const threadTreeRootId = input.threadTreeRootId;
-  const shells = useThreadShells(threadRef !== null);
+  const quietShells = useQuietThreadShells();
+  const shells = threadRef === null ? [] : quietShells;
   const family = useEnvironmentQuery(
     environmentId === null || threadId === null || threadTreeRootId === null
       ? null

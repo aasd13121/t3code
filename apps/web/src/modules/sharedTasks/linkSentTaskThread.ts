@@ -1,6 +1,7 @@
 // oxlint-disable t3code/no-untranslated-copy -- task board copy migration is tracked separately
 import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
+import { getMessages } from "gt-react";
 import type { DraftSharedTask } from "../../composerDraftStore";
 import { appAtomRegistry } from "../../rpc/atomRegistry";
 import { sharedTaskEnvironment } from "../../state/sharedTasks";
@@ -19,7 +20,7 @@ export async function linkSentTaskThread(
     const toastId = toastManager.add({
       type: "warning",
       title: "会话已发送，任务关联未保存",
-      description: formatEnvironmentQueryError(result.cause),
+      description: formatEnvironmentQueryError(result.cause, await getMessages()),
       timeout: 0,
       actionProps: {
         children: "重试关联",

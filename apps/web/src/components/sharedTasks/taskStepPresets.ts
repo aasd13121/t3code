@@ -1,8 +1,7 @@
 import * as Schema from "effect/Schema";
-import { msg } from "gt-react";
+import { msg, useMessages } from "gt-react";
 
 import { useLocalStorage } from "../../hooks/useLocalStorage";
-import { m } from "../../i18n/messages";
 
 /** A model reference inside a preset step: provider instance plus one of its models. */
 export const TaskStepPresetModel = Schema.Struct({
@@ -27,24 +26,24 @@ export type TaskStepPreset = typeof TaskStepPreset.Type;
 
 const StoredPresets = Schema.Array(TaskStepPreset).check(Schema.isMaxLength(50));
 
-/** Ships with the board; cannot be deleted from the picker. */
-const DEFAULT_STEP_PRESET: TaskStepPreset = {
-  id: "default-phases",
-  name: m(msg("Plan / Execute / Review / Test")),
-  steps: [
-    { title: m(msg("Plan")) },
-    { title: m(msg("Execute")) },
-    { title: m(msg("Review")) },
-    { title: m(msg("Test")) },
-  ],
-};
-
 const STORAGE_KEY = "t3code:task-step-presets:v1";
 
 export function useTaskStepPresets() {
+  const m = useMessages();
+  /** Ships with the board; cannot be deleted from the picker. */
+  const defaultStepPreset: TaskStepPreset = {
+    id: "default-phases",
+    name: m(msg("Plan / Execute / Review / Test")),
+    steps: [
+      { title: m(msg("Plan")) },
+      { title: m(msg("Execute")) },
+      { title: m(msg("Review")) },
+      { title: m(msg("Test")) },
+    ],
+  };
   const [saved, setSaved] = useLocalStorage(STORAGE_KEY, [] as TaskStepPreset[], StoredPresets);
   return {
-    presets: [DEFAULT_STEP_PRESET, ...saved],
+    presets: [defaultStepPreset, ...saved],
     savedCount: saved.length,
     save: (preset: TaskStepPreset) =>
       setSaved((current) => [...current.filter((entry) => entry.id !== preset.id), preset]),

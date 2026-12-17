@@ -18,10 +18,10 @@ describe("check:changed fork handling", () => {
   });
 
   it("leaves the platform-bound suite to Linux on Windows", () => {
-    const split = splitTests([
-      "apps/server/src/process/externalLauncher.test.ts",
-      "apps/server/src/ws.test.ts",
-    ]);
+    const split = splitTests(
+      ["apps/server/src/process/externalLauncher.test.ts", "apps/server/src/ws.test.ts"],
+      "win32",
+    );
     assert.deepStrictEqual(localTests(split, "win32"), ["apps/server/src/ws.test.ts"]);
     assert.deepStrictEqual(localTests(split, "linux"), [
       "apps/server/src/process/externalLauncher.test.ts",

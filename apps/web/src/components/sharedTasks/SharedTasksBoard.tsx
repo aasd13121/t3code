@@ -39,7 +39,7 @@ import {
 } from "lucide-react";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import * as SecureRandom from "effect/crypto/SecureRandom";
-import { T, useGT } from "gt-react";
+import { T, useGT, useMessages } from "gt-react";
 
 import { useNewThreadHandler } from "../../hooks/useHandleNewThread";
 import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
@@ -144,6 +144,7 @@ export function SharedTasksBoard(search: {
   projectId?: ProjectId | null;
 }) {
   const gt = useGT();
+  const m = useMessages();
   const navigate = useNavigate();
   const panel = search.mode === "panel";
   const [panelTaskId, setPanelTaskId] = useState<string | undefined>(search.taskId);
@@ -225,7 +226,7 @@ export function SharedTasksBoard(search: {
           note: task.focused ? "取消关注" : "关注任务",
         },
       });
-      if (result._tag === "Failure") setError(formatEnvironmentQueryError(result.cause));
+      if (result._tag === "Failure") setError(formatEnvironmentQueryError(result.cause, m));
     } finally {
       setPendingTask(null);
     }
@@ -633,6 +634,7 @@ function TaskDetail({
   onThreadOpened?: (() => void) | undefined;
   onEdit: (task: SharedTask) => void;
 }) {
+  const m = useMessages();
   const [historyLimit, setHistoryLimit] = useState(10);
   const [view, setView] = useState<"work" | "history">("work");
   const [showCompleted, setShowCompleted] = useState(false);
@@ -701,7 +703,7 @@ function TaskDetail({
         input: { taskId, expectedVersion: task.version, patch, note },
       });
       if (result._tag === "Failure") {
-        setError(formatEnvironmentQueryError(result.cause));
+        setError(formatEnvironmentQueryError(result.cause, m));
         detail.refresh();
       } else {
         setStepTitle("");
@@ -1330,6 +1332,7 @@ function TaskStepModelForm({
   onSaved: () => void;
   onRefresh: () => void;
 }) {
+  const m = useMessages();
   const id = useId();
   const [base] = useState({ version: task.version, step });
   const settings = useEnvironmentSettings(environmentId);
@@ -1392,7 +1395,8 @@ function TaskStepModelForm({
         setConflicted(true);
         onRefresh();
         setError(
-          formatEnvironmentQueryError(result.cause) + " 模型选择已保留；检查最新进度后再次保存。",
+          formatEnvironmentQueryError(result.cause, m) +
+            " 模型选择已保留；检查最新进度后再次保存。",
         );
       }
     } finally {
@@ -1479,6 +1483,7 @@ function TaskStepAssignmentForm({
   onSaved: () => void;
   onRefresh: () => void;
 }) {
+  const m = useMessages();
   const id = useId();
   const [base] = useState({ version: task.version, step });
   const [assignee, setAssignee] = useState(step.assignee ?? "");
@@ -1530,7 +1535,8 @@ function TaskStepAssignmentForm({
         setConflicted(true);
         onRefresh();
         setError(
-          formatEnvironmentQueryError(result.cause) + " 分工输入已保留；检查最新进度后再次保存。",
+          formatEnvironmentQueryError(result.cause, m) +
+            " 分工输入已保留；检查最新进度后再次保存。",
         );
       }
     } finally {
@@ -1645,6 +1651,7 @@ function TaskProgressForm({
   task: SharedTask;
   onSaved: () => void;
 }) {
+  const m = useMessages();
   const id = useId();
   const [base, setBase] = useState(task);
   const [note, setNote] = useState("");
@@ -1675,7 +1682,8 @@ function TaskProgressForm({
       if (result._tag === "Failure") {
         setConflicted(true);
         setError(
-          formatEnvironmentQueryError(result.cause) + " 输入已保留；刷新后再次保存只提交你的修改。",
+          formatEnvironmentQueryError(result.cause, m) +
+            " 输入已保留；刷新后再次保存只提交你的修改。",
         );
         onSaved();
       } else {
@@ -1778,6 +1786,7 @@ function TaskEditor({
   onClose: () => void;
   onSaved: (task: SharedTask) => void;
 }) {
+  const m = useMessages();
   const id = useId();
   const projects = useProjects().filter((project) => project.environmentId === environmentId);
   const [base] = useState(task);
@@ -1870,7 +1879,7 @@ function TaskEditor({
         };
         const result = await create({ environmentId, input });
         if (result._tag === "Success") onSaved(result.value);
-        else setError(formatEnvironmentQueryError(result.cause));
+        else setError(formatEnvironmentQueryError(result.cause, m));
       } else {
         const patch: SharedTaskPatch = Object.fromEntries(
           Object.entries(fields).filter(
@@ -1899,7 +1908,8 @@ function TaskEditor({
           setConflicted(true);
           latest.refresh();
           setError(
-            formatEnvironmentQueryError(result.cause) + " 输入已保留；再次保存只提交你改动的字段。",
+            formatEnvironmentQueryError(result.cause, m) +
+              " 输入已保留；再次保存只提交你改动的字段。",
           );
         }
       }
