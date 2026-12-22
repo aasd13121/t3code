@@ -192,7 +192,7 @@ function launcherFixture() {
       console.log('fixture stdout: ' + args[0]);
       console.error('fixture stderr: ' + args[0]);
     }
-    process.exit(args[0] === process.env.FAIL_STEP ? 23 : 0);
+    process.exitCode = args[0] === process.env.FAIL_STEP ? 23 : 0;
   `,
   );
   // Select the Windows launcher without changing the Effect runtime's host platform.
