@@ -317,6 +317,20 @@
   "961568ec31c542e9": [["first"], " y ", ["second"]],
   "ece098da718ddc46": [["first"], " y ", ["last"]],
   "4a6cef2560bb9a7d": [["first"], ", ", ["rest"]],
+  "c11300489c517d29": "T3 Code ya tiene un servidor con este nombre.",
+  "4c8fdccc2aa47bd4": "Usa letras minúsculas, dígitos, - y _, empezando por una letra.",
+  "8adcfd90f83553fa": "Escribe el comando que inicia el servidor.",
+  "e7a5f92008d567ce": "Escribe la URL del servidor.",
+  "aa8cc502f57e502a": "Escribe una URL http:// o https://.",
+  "a94333217d0fcbd4": "Escribe el ID de cliente que registraste.",
+  "77ce0bd6f40f4c08": "Ponle un nombre sin espacios.",
+  "ea8581ebb8f9741b": "Este nombre ya se usa arriba.",
+  "053e2daa6d09b84c": "Escribe un valor o quítalo.",
+  "d0ac7748c5bef346": [
+    "Escribe ",
+    ["reference"],
+    " para leer un valor de las variables del entorno en lugar de guardarlo aquí."
+  ],
   "ecc6d3027eee509d": "Normal",
   "4d4fa2e9cff279f9": [["label"], " activado"],
   "c3ebf54d06929c29": [["label"], " desactivado"],
@@ -2675,6 +2689,9 @@
   "b069ded57ef01684": "Revisar los textos de bienvenida",
   "01f591cca48d38b4": "Actualizar el editor a la nueva API",
   "10205cfa484b5416": "Averiguar por qué la barra lateral salta al cambiar el tamaño de la ventana en vista dividida",
+  "654df89ca5d0cb31": "Los agentes de T3 Code dejarán de cargar este servidor. Se conserva la configuración original. Puedes volver a activarlo en «Encontrados en tus agentes».",
+  "b29ec552c308203a": "T3 Code cierra la sesión a menos que otra configuración la use.",
+  "4f168b63675a02e1": "Los agentes dejan de recibirlo de T3 Code.",
   "cbf47c59b0ae22c4": "Sesión iniciada",
   "a41f942a5d5544d7": "Requiere inicio de sesión",
   "c7b3ae5f93e6f973": "Otros servidores",
@@ -2691,10 +2708,6 @@
   "b4dc01021faf4127": "Vincula este entorno a T3 Connect para tener una URL pública.",
   "c197c95f5ed66584": "Solo este equipo puede llamar a esta dirección. Vincula T3 Connect para tener una URL pública.",
   "656bc2938fa43ab7": "Funciona donde se pueda acceder a la dirección de este entorno, por ejemplo a través de Tailscale o de tu propio proxy. Vincula T3 Connect para tener una URL pública.",
-  "50bf2c8a1914d74d": "Ya no está registrado en este servidor",
-  "ff740b9a85183f7a": "Se ejecuta como parte de otros flujos de trabajo",
-  "3a22d6e521b377c5": "Se inicia a mano",
-  "8aa55921887920b0": ["Se inicia con ", ["triggers"]],
   "a39bd5adbd093b60": "Te necesitan",
   "8f12754030c723ca": "Trabajando",
   "295506a7f56f39ef": "En pausa",
@@ -7529,15 +7542,6 @@
       "v": "v"
     }
   ],
-  "ca25a5a511f44f1f": [
-    "Ejecutar ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "93fa9502d3486944": "Acciones del proyecto",
-  "4951ced799fd3053": "Añadir acción del proyecto…",
   "58ed621df434a204": "Acciones de scripts",
   "b61178c878fa19de": "Acciones",
   "497de5948b2f22db": [["provider"], " actualizado: ", ["version"]],
@@ -9003,6 +9007,7 @@
   "d1b05dce314d9c1e": "¿Desfijar el hilo \"este hilo\"?",
   "d76787f796274a3c": ["¿Desfijar el hilo \"", ["title"], "\"?"],
   "6695b76e97426e7a": "Esto sacará el hilo de tu sección de fijados.",
+  "9238b273e323d140": "No se pudo deshacer el aplazamiento",
   "705d2c620bd5c963": "Hilo eliminado, pero falló la navegación",
   "4c0c891c91aca1dd": "No se pudo marcar el hilo como no leído",
   "e7948a6f2bea1555": "No se pudo deshacer el archivado",
@@ -10280,14 +10285,6 @@
   "c301d61dac5c8752": ["Abierto en ", ["editor"]],
   "08a0961d90770ea1": "Elegir editor",
   "a034c6eed75c3256": "No se encontraron editores instalados",
-  "264293d91243f251": [
-    "Abrir en ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "d951cb8c12ccd52e": "Abrir en…",
   "88c91fd12cf0f7d7": "Elegir editor",
   "cdda050d769e26c1": "Mostrar u ocultar el panel de detalles del hilo",
   "635f510f4af6bde9": ["Mostrar u ocultar los detalles del hilo (", ["shortcut"], ")"],
@@ -11135,7 +11132,18 @@
     }
   ],
   "91aadfc843c600de": "Verificar cuenta de Google",
-  "0aee0f02b1b40ceb": [{ "t": "span", "i": 1, "c": "respondido por" }, " ", { "i": 2, "v": "v" }],
+  "0aee0f02b1b40ceb": [
+    {
+      "t": "span",
+      "i": 1,
+      "c": "respondido por"
+    },
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "a2aaca7ff8310186": "Abrir chat",
   "3a02a2fef4bc8115": "Actividad",
   "2e3883e61e916493": "imagen",
@@ -12233,11 +12241,8 @@
   "95dc8e41958f66ae": [["tool"], ": versión desconocida. Mostrar detalles"],
   "0ff2465b58b32b0c": "No instalado",
   "43958d41c4759e96": "Versión desconocida",
-  "75fbeae8ec601c58": "Versiones no disponibles",
-  "43fcfd1dcb02d09d": "Versiones",
   "5ed9495418623c58": "No se está ejecutando",
   "277c54422507ab47": "Ninguna",
-  "23ff609ac6345c85": ["Gestionado por ", ["owner"], "."],
   "0c3df6a672267e1c": "Las herramientas se actualizan automáticamente en este host cuando hace falta.",
   "05f89c8c6ec39a3f": "En ejecución",
   "1e3375e17e0b0704": "Requerida",
@@ -12491,6 +12496,7 @@
   "6e121d73fc197357": "Cambiar el tamaño del explorador de archivos",
   "d4f11bddd5433567": "Contraseña del archivo",
   "51cbb1c3dc221ce0": "Desbloquear",
+  "8251def45cd3f5ad": "Abrir en el panel",
   "d3712f31ab236465": "Este archivo no está disponible.",
   "7cf00bd57f039338": "Archivo",
   "d78cfeb7477ba03b": "Esta conexión no puede leer archivos del host.",
@@ -13371,7 +13377,11 @@
   "eaedd21a082e28dd": [
     "T3 Code recopila datos de uso del producto seudonimizados para mejorar la app. Para cambiar el nivel o desactivarlo, abre Ajustes. Para más detalles, consulta la",
     " ",
-    { "t": "a", "i": 1, "c": "política de privacidad" },
+    {
+      "t": "a",
+      "i": 1,
+      "c": "política de privacidad"
+    },
     "."
   ],
   "3ea437f214bc0c1d": "Volver",
@@ -17710,6 +17720,10 @@
   "a9a30551ce8c448f": "Hosts de dispositivos Simlock",
   "852caba091be79ab": "En un Mac, clona los nuevos worktrees desde un checkout en caché en la carpeta de inicio de T3 en lugar de escribir cada archivo. Usa el checkout normal de Git cuando no puede. Al desactivarlo se elimina la caché.",
   "eaa192350a5a77de": "Checkout rápido de worktrees",
+  "770555c758a61386": "Elimina de forma permanente las llamadas a herramientas y el razonamiento cuando un subagente lleva 2 días inactivo u otro hilo lleva 30 días, y las entradas y salidas largas de herramientas anteriores a una compactación después de 2 días. Los mensajes y las respuestas se conservan. Solo se ejecuta cuando la base de datos supera 1 GiB.",
+  "5d4bc25be26e6736": "Eliminar llamadas a herramientas antiguas",
+  "438623164fe8ee89": "Estas funciones son EXPERIMENTALES.",
+  "4ce090096269a1dc": "Lo que hay aquí puede fallar, cambiar o desaparecer en cualquier momento",
   "c883c4e2a030429c": "Las máquinas seleccionadas usan distintos modos de comentarios de agentes.",
   "81db114dcfa23e26": "Comentarios de agentes",
   "ec7623deed751c05": [
@@ -17938,15 +17952,6 @@
   "7cdd2d273988c65d": "Endpoint de token, si no está en la dirección del emisor",
   "ef9d2fa913e924e7": "Este servidor MCP ya no existe.",
   "27b44316eab62b46": "Añadir servidor",
-  "47ad995f980033f7": "T3 Code ya tiene un servidor con este nombre.",
-  "d5ae1220fef464ca": "Usa letras minúsculas, dígitos, - y _, empezando por una letra.",
-  "b8f689eb90bde889": "Escribe el comando que inicia el servidor.",
-  "5997d8db800cf069": "Escribe la URL del servidor.",
-  "eed34bc76fe74838": "Escribe una URL http:// o https://.",
-  "7c9b0b2119661b39": "Escribe el ID de cliente que registraste.",
-  "c2ac0eee8da337ef": "Ponle un nombre sin espacios.",
-  "25a4a012dd886310": "Este nombre ya se usa arriba.",
-  "00d8e3b4b0df9b81": "Escribe un valor o quítalo.",
   "5528dc2da8d80128": "Secreto",
   "cf6dd5eb5d624b4b": "Micrófonos, el preferido primero",
   "77ed3a8ee4c895f3": ["Subir ", ["name"]],
@@ -18496,8 +18501,8 @@
   "e466d65f3252de93": ["No se pudo actualizar ", ["provider"]],
   "f3d22b20bb1626fd": "No se pudo iniciar el comando de actualización del proveedor.",
   "bf8dc75bfb03ff52": "No se pudo actualizar la instancia del proveedor",
-  "16cd2351d95d9dbc": "Este ajuste ya no existe en la versión de T3 Code que ejecuta este entorno.",
   "1e152e52e1854268": "Este entorno no admite este ajuste. Actualiza T3 Code en él.",
+  "16cd2351d95d9dbc": "Este ajuste ya no existe en la versión de T3 Code que ejecuta este entorno.",
   "169deb753849aaea": ["¿Quitar la instancia del proveedor ", ["provider"], "?"],
   "c7cbf68c5346e288": "No se pudo eliminar la instancia del proveedor",
   "e2b388715f77b641": "Proveedor eliminado, pero quedan archivos gestionados",
@@ -19022,7 +19027,14 @@
       "i": 1
     }
   ],
-  "95b576909ec269d0": ["Programada por", " ", { "i": 1, "v": "v" }],
+  "95b576909ec269d0": [
+    "Programada por",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "f2a687289f3b3c81": "Entregas",
   "fdf273ca647a967f": "Eliminar",
   "bb8f728be563f991": [
@@ -19283,6 +19295,7 @@
   "707775b217e0ff0b": "Atajo de envío",
   "606a5e428d8689d7": "Comportamiento de los seguimientos",
   "a31a6194d7041928": "Abrir subagentes y chats laterales en",
+  "fef3b2a44c4bbc0f": "Abrir enlaces de archivos en",
   "9ef3a733ac26bb62": "Llamadas a herramientas en el chat",
   "a9790e6e86fd66cb": "Anuncios del lector de pantalla",
   "b885cead8901c361": "Título de ventana para el lector de pantalla",
@@ -19371,6 +19384,10 @@
   "18b71ad624469523": "Restablecer dónde se abren los subagentes y chats laterales al valor predeterminado",
   "8467ff4782eb3d00": "Panel lateral",
   "2843b5e02c1d158e": "Vista principal",
+  "43101688c1b8ad39": "Enlaces de archivos",
+  "f1cf825eb937c677": "Dónde se abre un archivo al hacer clic en él en el chat. El cuadro de diálogo deja el panel lateral como está.",
+  "39e88767c80a4321": "Restablecer dónde se abren los enlaces de archivos al valor predeterminado",
+  "50abca311e4884c6": "Cuadro de diálogo",
   "67ade6d93560c517": "Lector de pantalla",
   "f81a46ae2bdf1781": "Oculta los comandos, ediciones y búsquedas que ejecutan los agentes. Ocultar las correctas mantiene los fallos. Zen solo muestra las respuestas finales. Las aprobaciones, preguntas y errores siempre se muestran.",
   "d9507e2ba61f5d8a": "Restablecer las llamadas a herramientas en el chat al valor predeterminado",
@@ -19459,6 +19476,7 @@
   "c711b55bc1500f08": "Redirigir",
   "e79128045796685d": "Panel lateral",
   "d81dc62319ba223e": "Vista principal",
+  "fd95adc37a0f38d4": "Cuadro de diálogo",
   "54139af0114a2729": "Rojo y verde (predeterminado)",
   "8d4a851d370639e4": "Azul y naranja",
   "b1d7c1ea891b7db5": "Expandidos",
@@ -20889,7 +20907,6 @@
   "7acaee18e3a7470e": [["provider"], " requiere iniciar sesión"],
   "30a9a76e5bc07697": ["No se pudo iniciar en ", ["provider"]],
   "961326a902d7b9df": ["Quitar ", ["server"], " de T3 Code"],
-  "84f36e855a325b37": "Los agentes de T3 Code dejarán de cargar este servidor. Se conserva la configuración original. Puedes volver a activarlo en «Encontrados en tus agentes».",
   "ed16b7112186fcee": "Encontrados en tus agentes",
   "ac0e43322ffe0fa7": "Mostrar servidores de",
   "79a8700babd53540": "Ya está en T3 Code.",
@@ -20922,8 +20939,6 @@
   "e0f1789c4964d62c": "Dirección o comando",
   "96a93da2b0cbb58c": "Abrir Experimentos",
   "ce3e67b64d87bb9c": "Cerrando sesión…",
-  "1982fcdabf3508e7": "T3 Code cierra la sesión a menos que otra configuración la use.",
-  "e1c877654d08f0ac": "Los agentes dejan de recibirlo de T3 Code.",
   "871c4d2ef9412bb1": "Servidores de la configuración propia de tus agentes. Añadir uno lo copia a T3 Code sin cambiar sus archivos.",
   "7d15dc75ec276b91": "Leyendo las configuraciones de tus agentes…",
   "14f96c8b70800339": "No se pudieron leer las configuraciones de tus agentes",
@@ -21391,6 +21406,7 @@
   "6c09c8eca7fa5da8": "Hosts de dispositivos Simlock (alfa)",
   "f64cfb78d6194173": "beta alfa simlock callstack simulador emulador ios android grupo préstamo gateway",
   "53893f6abff70b43": "beta worktree rápido checkout clonar apfs copy-on-write caché macos velocidad",
+  "058e1fec997e39e2": "beta base de datos tamaño disco almacenamiento limpieza retención herramienta salida razonamiento",
   "7980d0b2268783f3": "enviar audio del micrófono dictado destino voz habla stt transcripción entorno máquina consentimiento privacidad nube OpenAI Grok OpenRouter",
   "3645943f4c91d7ff": "micrófono entrada audio dispositivo orden prioridad preferido",
   "a2fbf8687257120c": "voz habla teclado atajo mantener alternar automático",
@@ -21430,6 +21446,7 @@
   "6aa85bf2d9d5f5e1": "enter intro comando ctrl multilínea prompt nueva línea cuadro mensaje compositor",
   "f4746c09bca05263": "cola redirigir turno en ejecución enviar comportamiento predeterminado cuadro mensaje compositor",
   "638e14382e89a758": "subagente chat lateral hilo vinculado clic panel derecho panel lateral vista principal comando ctrl clic central",
+  "9c14669e3cb7e075": "clic archivo ruta chip vista previa diálogo ventana emergente modal panel derecho panel lateral",
   "dc537c6650e2c7b3": "instalado cli versiones más recientes disponibles codex claude cursor grok fx kiro opencode",
   "e53f6cbec5550e10": "reanudar en ejecución activo interrumpido trabajo reiniciar máquina fallo actualización de escritorio automáticamente",
   "613eaeb9848690c9": "caffeinate reposo evitar mantener activo energía portátil tapa inhibir",
@@ -23706,12 +23723,6 @@
   "4dfea773d58f15a8": ["Entrada: ", ["tokens"]],
   "a9de1f058a7e1f55": ["Salida: ", ["tokens"]],
   "eaf3beb8101eccd9": "Ninguna opción seleccionada",
-  "6a1d62b29c4562f0": "Las funciones de Labs no son estables",
-  "d35a2f7b216acf35": "Todo lo que hay en Labs sigue en desarrollo. Estas funciones pueden cambiar, fallar o desaparecer en cualquier actualización, y algunas actúan sobre tus hilos y máquinas.",
-  "66825eec862c9c1c": "Activa solo lo que quieras probar. Puedes desactivar cualquiera de ellas aquí más adelante.",
-  "454bb336dd9f898e": "Volver",
-  "0cba1f5dd57f69fe": "Entendido",
-  "7fb7ec3e37bcad13": "No se pudo guardar. Inténtalo de nuevo.",
   "a1cf50ddc345b7f3": "Buscar hilos archivados",
   "7396d44bd1e6a2d7": "Borrar búsqueda",
   "17465962a6b31078": "No hay hilos archivados que coincidan",
@@ -23900,11 +23911,11 @@
   "c626556267b04869": "No se envió el dictado. Guarda de forma segura o elimina las claves del borrador original y vuelve a enviarlo.",
   "215ec8bfe5df602c": "Aún se están insertando las instrucciones de la habilidad en este mensaje.",
   "3f03e263cdc77407": "Vuelve a enviar cuando aparezcan en el borrador.",
-  "1774ab1bf4f8947d": "Ancho de panel compartido",
-  "0a29678f5952bd2d": "derecho lateral panel diff cambios navegador redimensionar tamaño cada todos hilos",
   "b782e83d7a9d58a7": "Usa un mismo ancho para el panel derecho en todos los hilos. Si está desactivado, cada hilo conserva su propio ancho.",
   "73002d07c97d5cdf": "Restablecer el ancho de panel compartido al valor predeterminado",
   "7617d40445b3d64c": "Usar el mismo ancho del panel derecho en todos los hilos",
+  "1774ab1bf4f8947d": "Ancho de panel compartido",
+  "0a29678f5952bd2d": "derecho lateral panel diff cambios navegador redimensionar tamaño cada todos hilos",
   "ecc1823f3b7b99dc": ["Cuenta de ", ["label"], " para ", ["owner"], " en ", ["host"]],
   "371d90deafc56de4": ["Cuenta de ", ["label"], " para ", ["repository"], " en ", ["host"]],
   "54603e12d94d2b7d": ["Cuenta de ", ["label"], " · ", ["environment"]],
