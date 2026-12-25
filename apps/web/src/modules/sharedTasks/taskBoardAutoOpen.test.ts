@@ -1,4 +1,4 @@
-import type { SharedTaskSummary } from "@t3tools/contracts";
+import type { SharedTaskSummary } from "@t3tools/contracts/sharedTask";
 import { describe, expect, it } from "vite-plus/test";
 
 import { taskBoardFamilyThreadIds, taskBoardHasWork } from "./taskBoardAutoOpen";

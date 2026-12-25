@@ -1,5 +1,9 @@
 import * as NodeSqlite from "node:sqlite";
-import { SharedTaskError, sharedTaskAssigneeProgress, sharedTaskThreads } from "@t3tools/contracts";
+import {
+  SharedTaskError,
+  sharedTaskAssigneeProgress,
+  sharedTaskThreads,
+} from "@t3tools/contracts/sharedTask";
 import type {
   SharedTask,
   SharedTaskCreateInput,
@@ -15,7 +19,7 @@ import type {
   SharedTaskSummary,
   SharedTaskThread,
   SharedTaskUpdateInput,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/sharedTask";
 
 const summary = (task: SharedTask): SharedTaskSummary => ({
   id: task.id,

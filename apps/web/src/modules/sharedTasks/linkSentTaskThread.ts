@@ -1,5 +1,6 @@
 // oxlint-disable t3code/no-untranslated-copy -- task board copy migration is tracked separately
-import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import { getMessages } from "gt-react";
 import type { DraftSharedTask } from "../../composerDraftStore";

@@ -8,11 +8,10 @@ import {
   sharedTaskResumePrompt,
 } from "@t3tools/client-runtime/shared-task";
 import { createModelSelection } from "@t3tools/shared/model";
+import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type {
-  EnvironmentId,
-  ProjectId,
-  ProviderInstanceId,
-  ScopedThreadRef,
   SharedTask,
   SharedTaskCreateInput,
   SharedTaskPatch,
@@ -21,9 +20,8 @@ import type {
   SharedTaskStep,
   SharedTaskSummary,
   SharedTaskThread,
-  ThreadId,
-} from "@t3tools/contracts";
-import { sharedTaskAssigneeProgress } from "@t3tools/contracts";
+} from "@t3tools/contracts/sharedTask";
+import { sharedTaskAssigneeProgress } from "@t3tools/contracts/sharedTask";
 import { useNavigate } from "@tanstack/react-router";
 import {
   ArchiveIcon,

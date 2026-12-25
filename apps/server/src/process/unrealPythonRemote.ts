@@ -3,7 +3,7 @@
 import * as NodeDgram from "node:dgram";
 import * as NodeNet from "node:net";
 import * as NodeCrypto from "node:crypto";
-import { UnrealAssetOpenError } from "@t3tools/contracts";
+import { UnrealAssetOpenError } from "@t3tools/contracts/editor";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 

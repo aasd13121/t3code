@@ -1,4 +1,4 @@
-import { UnrealAssetOpenError, type OpenUnrealAssetInput } from "@t3tools/contracts";
+import { UnrealAssetOpenError, type OpenUnrealAssetInput } from "@t3tools/contracts/editor";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

@@ -1,4 +1,4 @@
-import type { SharedTaskGetResult, SharedTaskStatus } from "@t3tools/contracts";
+import type { SharedTaskGetResult, SharedTaskStatus } from "@t3tools/contracts/sharedTask";
 
 export const SHARED_TASK_STATUS_LABELS: Record<SharedTaskStatus, string> = {
   todo: "待办",

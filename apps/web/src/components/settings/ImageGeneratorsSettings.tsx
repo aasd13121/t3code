@@ -1,10 +1,8 @@
-import {
-  type EnvironmentId,
-  ImageGeneratorConfig,
-  isSecretReference,
-  type ProviderInstanceId,
-  type SecretReference,
-} from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { SecretReference } from "@t3tools/contracts/secretReference";
+import { ImageGeneratorConfig } from "@t3tools/contracts/settings";
+import { isSecretReference } from "@t3tools/contracts/settingsSecretValue";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import { MoreVertical, PlusIcon } from "lucide-react";

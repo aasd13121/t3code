@@ -2,7 +2,7 @@
 // Fork-owned browser case: Unreal asset links open in the editor instead of the binary
 // preview. It lives apart from ChatMarkdown.browser.test.tsx so upstream's file stays
 // unmodified on every nightly.
-import { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";
 
@@ -30,7 +30,7 @@ vi.mock(import("../state/use-atom-command"), async (original) => {
   };
 });
 vi.mock(import("../state/session"), async (original) => {
-  const { AuthStandardClientScopes } = await import("@t3tools/contracts");
+  const { AuthStandardClientScopes } = await import("@t3tools/contracts/auth");
   const granted = new Set<string>(AuthStandardClientScopes);
   const hasScope = (environmentId: unknown, scope: string) =>
     environmentId !== null && granted.has(scope);

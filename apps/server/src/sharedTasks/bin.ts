@@ -13,7 +13,7 @@ import {
   SharedTaskProgressInput,
   SharedTaskSource,
   SharedTaskUpdateInput,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/sharedTask";
 import * as SharedTasks from "./SharedTaskService.ts";
 
 const isSharedTaskError = Schema.is(SharedTaskError);

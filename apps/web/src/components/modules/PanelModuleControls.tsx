@@ -1,4 +1,4 @@
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { panelModules } from "../../modules/panelModules";
 import { togglePanelModule } from "../../modules/panelModuleActions";
 import { selectThreadRightPanelState, useRightPanelStore } from "../../rightPanelStore";

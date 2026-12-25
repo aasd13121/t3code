@@ -1,4 +1,4 @@
-import type { SharedTaskStatus, SharedTaskSummary } from "@t3tools/contracts";
+import type { SharedTaskStatus, SharedTaskSummary } from "@t3tools/contracts/sharedTask";
 
 const OPEN_TASK_STATUSES: ReadonlySet<SharedTaskStatus> = new Set([
   "todo",

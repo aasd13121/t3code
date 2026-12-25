@@ -4,7 +4,7 @@ import {
   ImageGenerationError,
   type ImageGeneratorListResult,
   type ListImageGeneratorsInput,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/imageGeneration";
 import * as SecretResolver from "@t3tools/secret-provider-core/server/SecretResolver";
 import { readImageDimensions } from "@t3tools/shared/imageDimensions";
 import * as Context from "effect/Context";
@@ -15,12 +15,10 @@ import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
-import {
-  FetchHttpClient,
-  HttpClient,
-  HttpClientRequest,
-  type HttpClientResponse,
-} from "effect/http";
+import * as FetchHttpClient from "effect/http/FetchHttpClient";
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientRequest from "effect/http/HttpClientRequest";
+import type * as HttpClientResponse from "effect/http/HttpClientResponse";
 
 import * as ServerConfig from "../config.ts";
 import { parseBase64DataUrl } from "../imageMime.ts";
